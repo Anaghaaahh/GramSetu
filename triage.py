@@ -18,6 +18,13 @@ DISCLAIMER = "This is guidance, not a diagnosis. If you are worried, visit a doc
 LEVEL_ORDER = {"home_care": 0, "visit_clinic": 1, "urgent": 2}
 
 
+LANG_NOTE = {
+    "Marathi": "Marathi (मराठी)",
+    "Hindi": "Hindi (हिन्दी), NOT Marathi",
+    "English": "English",
+}
+
+
 class TriageResult(BaseModel):
     level: Literal["home_care", "visit_clinic", "urgent"]
     reasons: List[str]
@@ -58,7 +65,9 @@ def triage(symptoms, age_years, duration_days, temp_c=None,
             level="urgent",
             reasons=flags,
             advice="Go to the nearest hospital now. Do not wait.",
-            advice_local="Go to the nearest hospital now. Do not wait.",
+            advice_local=EMERGENCY_LOCAL.get(
+            language, EMERGENCY_LOCAL["English"]
+        ),
             follow_up_days=0,
         )
 
@@ -66,7 +75,9 @@ def triage(symptoms, age_years, duration_days, temp_c=None,
     prompt = (
         f"Patient age: {age_years} years. Symptoms: {', '.join(symptoms)}. "
         f"Duration: {duration_days} days. Temperature: {temp_c} C. "
-        f"BP: {systolic}/{diastolic}. Local language: {language}."
+        f"BP: {systolic}/{diastolic}. "
+        f"Write 'advice' in simple English. Write 'advice_local' strictly in "
+        f"{LANG_NOTE.get(language, language)} and in no other language."
     )
     result = None
     for _ in range(2):
