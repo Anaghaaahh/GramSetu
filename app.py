@@ -8,6 +8,11 @@ db.init_db()
 st.set_page_config(page_title="GramSetu", page_icon="🩺")
 st.title("GramSetu: village health assistant")
 st.caption(DISCLAIMER)
+page = st.sidebar.radio("Go to", ["Assess patient", "Village dashboard"])
+if page == "Village dashboard":
+    import dashboard
+    dashboard.render()
+    st.stop()
 
 COMMON = ["fever", "cough", "headache", "body ache", "vomiting", "diarrhea",
           "sore throat", "rash", "weakness", "stomach pain"]
